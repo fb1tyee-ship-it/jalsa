@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Free Video Gallery</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .video-card { border: 1px solid #ccc; padding: 10px; margin-bottom: 15px; max-width: 600px; }
+    .thumbnail { width: 200px; cursor: pointer; }
+    .title { font-weight: bold; margin: 8px 0; }
+    video { max-width: 100%; display: block; margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+<h1>My Free Video Gallery</h1>
+<div id="video-list"></div>
+
+<script>
+  const apiUrl = 'http://160.25.7.148/get_videos.php';
+
+  fetch(apiUrl)
+    .then(res => res.json())
+    .then(videos => {
+      const container = document.getElementById('video-list');
+      videos.forEach(video => {
+        const card = document.createElement('div');
+        card.className = 'video-card';
+
+        const title = document.createElement('div');
+        title.className = 'title';
+        title.textContent = video.title.split('_').slice(0, 2).join(' ') + '...';
+
+        const thumbnail = document.createElement('img');
+        thumbnail.src = video.thumbnailUrl;
+        thumbnail.alt = video.title;
+        thumbnail.className = 'thumbnail';
+
+        const videoPlayer = document.createElement('video');
+        videoPlayer.src = video.videoUrl;
+        videoPlayer.controls = true;
+        videoPlayer.style.display = 'none';
+
+        thumbnail.addEventListener('click', () => {
+          if (videoPlayer.style.display === 'none') {
+            videoPlayer.style.display = 'block';
+            videoPlayer.play();
+          } else {
+            videoPlayer.pause();
+            videoPlayer.style.display = 'none';
+          }
+        });
+
+        card.appendChild(title);
+        card.appendChild(thumbnail);
+        card.appendChild(videoPlayer);
+        container.appendChild(card);
+      });
+    })
+    .catch(() => {
+      document.getElementById('video-list').textContent = 'Could not load videos.';
+    });
+</script>
+
+</body>
+</html>
